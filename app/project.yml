@@ -1,0 +1,36 @@
+name: retrora1n
+options:
+  bundleIdPrefix: app.navalia
+  deploymentTarget:
+    macOS: "15.0"
+targets:
+  retrora1n:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.navalia.retrora1n
+        PRODUCT_NAME: retrora1n
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: retrora1n
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    postBuildScripts:
+      - name: Bundle scripts
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Scripts"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+          rsync -a --exclude '__pycache__' --exclude '*.pyc' --exclude '.DS_Store' \
+            "${SRCROOT}/../tools" "${SRCROOT}/../build.py" "$DEST/"
+          date +%s > "$DEST/stamp"
